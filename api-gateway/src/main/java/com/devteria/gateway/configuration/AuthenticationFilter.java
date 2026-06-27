@@ -34,22 +34,26 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        log.info("Enter authentication filter....");
-
-        // Get token from authorization header
+        log.info("Enter authentication filter...");
         List<String> authHeader = exchange.getRequest().getHeaders().get(HttpHeaders.AUTHORIZATION);
-        if (CollectionUtils.isEmpty(authHeader))
+        if(CollectionUtils.isEmpty(authHeader))
             return unauthenticated(exchange.getResponse());
 
         String token = authHeader.getFirst().replace("Bearer ", "");
-        log.info("Token: {}", token);
+        log.info("Token: {}",token);
 
-        return identityService.introspect(token).flatMap(introspectResponse -> {
-            if (introspectResponse.getResult().isValid())
+        identityService.introspect(token).flatMap(introspectResponse ->{
+            if(introspectResponse.getResult().isValid())
                 return chain.filter(exchange);
             else
                 return unauthenticated(exchange.getResponse());
-        }).onErrorResume(throwable -> unauthenticated(exchange.getResponse()));
+
+        } ).onErrorResume(throwable -> unauthenticated(exchange.getResponse()));
+
+
+
+
+        return chain.filter(exchange);
     }
 
     @Override
@@ -60,20 +64,19 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     Mono<Void> unauthenticated(ServerHttpResponse response){
         ApiResponse<?> apiResponse = ApiResponse.builder()
                 .code(1401)
-                .message("Unauthenticated")
+                .message("Unauthorized")
                 .build();
-
-        String body = null;
-        try {
-            body = objectMapper.writeValueAsString(apiResponse);
-        } catch (JsonProcessingException e) {
+        String body=null;
+        try{
+             body = objectMapper.writeValueAsString(apiResponse);
+        }catch (JsonProcessingException e){
             throw new RuntimeException(e);
         }
-
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
-        response.getHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
-
+        // khi không có dòng này nó sẽ trả về một list chứ không phải dạng json
+        response.getHeaders().set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
         return response.writeWith(
                 Mono.just(response.bufferFactory().wrap(body.getBytes())));
+
     }
 }

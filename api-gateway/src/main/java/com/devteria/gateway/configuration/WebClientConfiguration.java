@@ -16,6 +16,7 @@ public class WebClientConfiguration {
                 .build();
     }
 
+    // đây kà bean để ghép url vaoof identityClient
     @Bean
     IdentityClient identityClient(WebClient webClient){
         HttpServiceProxyFactory httpServiceProxyFactory = HttpServiceProxyFactory

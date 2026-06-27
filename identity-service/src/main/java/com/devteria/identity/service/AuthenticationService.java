@@ -65,6 +65,7 @@ public class AuthenticationService {
             verifyToken(token, false);
         } catch (AppException | JOSEException | ParseException e) {
             isValid = false;
+            System.out.println(e.getMessage());
         }
 
         return IntrospectResponse.builder().valid(isValid).build();
@@ -150,6 +151,7 @@ public class AuthenticationService {
     }
 
     private SignedJWT verifyToken(String token, boolean isRefresh) throws JOSEException, ParseException {
+        System.out.println("TOKEN" + token);
         JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes());
 
         SignedJWT signedJWT = SignedJWT.parse(token);
