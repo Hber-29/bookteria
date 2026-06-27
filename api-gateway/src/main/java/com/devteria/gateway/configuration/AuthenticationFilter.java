@@ -42,18 +42,12 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         String token = authHeader.getFirst().replace("Bearer ", "");
         log.info("Token: {}",token);
 
-        identityService.introspect(token).flatMap(introspectResponse ->{
-            if(introspectResponse.getResult().isValid())
+        return identityService.introspect(token).flatMap(introspectResponse -> {
+            if (introspectResponse.getResult().isValid())
                 return chain.filter(exchange);
             else
                 return unauthenticated(exchange.getResponse());
-
-        } ).onErrorResume(throwable -> unauthenticated(exchange.getResponse()));
-
-
-
-
-        return chain.filter(exchange);
+        }).onErrorResume(throwable -> unauthenticated(exchange.getResponse()));
     }
 
     @Override
